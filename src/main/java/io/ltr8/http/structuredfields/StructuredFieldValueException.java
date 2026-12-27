@@ -59,7 +59,7 @@ public final class StructuredFieldValueException extends IllegalArgumentExceptio
          * step of §4.1, which bounds no Byte Sequence, but this library's bound, taken from ltr8-bytes; a Byte
          * Sequence read from a field never reaches it.
          */
-        BYTE_SEQUENCE_LENGTH
+        BYTE_SEQUENCE_SIZE
     }
 
     private final Reason reason;

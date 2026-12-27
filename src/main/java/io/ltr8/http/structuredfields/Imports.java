@@ -273,7 +273,7 @@ final class Imports {
      * <p>The scan refuses at the number's start a special value its grammar does not read, {@code -.inf} or
      * {@code -.infinity}, and nothing else there, since a number begins with {@code -} or a digit. §4.2.4 refuses the
      * {@code .} after the {@code -}, as the scan refuses {@code -.5}: {@code NUMBER_DIGIT} one past the start, the
-     * first row at that index.
+     * map's first row, and the answer its second gives at that index.
      */
     static Refused numberRefused(CharSequence text, int start, int index, int end) {
         if (index == start) {

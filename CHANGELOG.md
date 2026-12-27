@@ -16,7 +16,8 @@ port; its patch is this port's own.
   Sequence's base64 by ltr8-bytes', and a Display String's UTF-8 by ltr8-unicode-units; a Decimal is rounded as it is
   made, by ltr8-number's writer, and holds the number it writes. A Date and a Byte Sequence are written by the same
   formats.
-- **A break**: a Byte Sequence of more than 134,217,728 octets, the most ltr8-bytes writes, is refused as it is made,
-  with a `StructuredFieldValueException` of a new reason, `BYTE_SEQUENCE_LENGTH` (ltr8-io/ltr8-http-structuredfields#9).
-  It was made and written before. A Byte Sequence read from a field never reaches it. A `switch` over
+- A Byte Sequence of more than 134,217,728 octets, the most ltr8-bytes writes, is refused as it is made, with a
+  `StructuredFieldValueException` of a new reason, `BYTE_SEQUENCE_SIZE` (ltr8-io/ltr8-http-structuredfields#9). It is
+  a change against this library's `main`, which no release holds: `main` made and wrote such a value, and no released
+  version ever made one. A Byte Sequence read from a field never reaches it. A `switch` over
   `StructuredFieldValueException.Reason` with no `default` must name it.

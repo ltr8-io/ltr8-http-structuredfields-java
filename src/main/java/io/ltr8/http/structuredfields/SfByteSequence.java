@@ -17,7 +17,7 @@ public record SfByteSequence(byte[] value) implements BareItem {
     /**
      * The Byte Sequence of a copy of {@code value}, which a caller may change after with no effect on it.
      *
-     * @throws StructuredFieldValueException {@code BYTE_SEQUENCE_LENGTH}, if it holds more than 134,217,728 octets,
+     * @throws StructuredFieldValueException {@code BYTE_SEQUENCE_SIZE}, if it holds more than 134,217,728 octets,
      *         which ltr8-bytes writes no text for
      * @throws NullPointerException if {@code value} is null
      */
@@ -26,7 +26,7 @@ public record SfByteSequence(byte[] value) implements BareItem {
         // Byte Sequence, read or made, passes here. A read never meets it: a field is at most 262,144 code points, so
         // its content between the colons is at most 262,142 characters of base64, which hold at most 196,606 octets.
         if (value.length > Imports.MOST_OCTETS) {
-            throw new StructuredFieldValueException(StructuredFieldValueException.Reason.BYTE_SEQUENCE_LENGTH,
+            throw new StructuredFieldValueException(StructuredFieldValueException.Reason.BYTE_SEQUENCE_SIZE,
                     "a Byte Sequence holds at most " + Imports.MOST_OCTETS + " octets, the most ltr8-bytes writes, "
                             + "and this one holds more");
         }

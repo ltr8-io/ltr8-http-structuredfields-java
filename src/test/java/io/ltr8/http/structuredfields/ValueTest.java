@@ -92,7 +92,7 @@ class ValueTest {
                     Reason.DISPLAY_STRING_SCALAR,
                     "a Display String holds Unicode scalar values alone, and this one holds a lone surrogate at index 0"),
             new Made("a Byte Sequence one octet past the most ltr8-bytes writes",
-                    () -> new SfByteSequence(new byte[Imports.MOST_OCTETS + 1]), Reason.BYTE_SEQUENCE_LENGTH,
+                    () -> new SfByteSequence(new byte[Imports.MOST_OCTETS + 1]), Reason.BYTE_SEQUENCE_SIZE,
                     "a Byte Sequence holds at most 134217728 octets, the most ltr8-bytes writes, and this one holds more"));
 
     @Test

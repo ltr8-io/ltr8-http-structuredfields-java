@@ -89,7 +89,7 @@ A value is judged as it is made: a key that is not RFC 9651's `key`, an Integer,
 String or a Token of a character it cannot hold, a Display String with a lone surrogate, and a Byte Sequence of more
 than 134,217,728 octets, 128 MiB, are each refused with a `StructuredFieldValueException`, whose `reason()` names the
 rule: `KEY`, `INTEGER_RANGE`, `DECIMAL_RANGE`, `STRING_CHARACTER`, `TOKEN`, `DATE_RANGE`, `DISPLAY_STRING_SCALAR` and
-`BYTE_SEQUENCE_LENGTH`. So a value that is made can be written. The last is no rule of RFC 9651's: it is the most
+`BYTE_SEQUENCE_SIZE`. So a value that is made can be written. The last is no rule of RFC 9651's: it is the most
 octets ltr8-bytes writes, and a Byte Sequence read from a field, at most 196,606 octets, never reaches it.
 
 A Decimal is rounded as it is made, as §4.1.5 rounds it when it is written: to three places, the even digit at a
@@ -173,7 +173,7 @@ StructuredFieldParser<SfList> parser = SfList.parser().maxLength(262_144).build(
 
 ## Conformance
 
-The hub's conformance suite, 8,659 cases at the commit this port's `SUITE_PIN` names, 2,162 of them the HTTP working
+The hub's conformance suite, 8,944 cases at the commit this port's `SUITE_PIN` names, 2,162 of them the HTTP working
 group's own tests, is run in full by `HubVectorsTest`, each case through every entry point: the parser of the case's
 options, each type's own reads, a range of a larger text, a sequence that is no `String`, the text's UTF-8 octets
 whole and as a range, `tryParse` and `isValid`, and a value made with the public constructors and written. A case is
