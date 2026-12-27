@@ -4,11 +4,13 @@ A Java library that reads and writes the Structured Field Values of RFC 9651: th
 which new HTTP fields are defined. Its package and module are `io.ltr8.http.structuredfields`: the project's name with
 each hyphen a dot, by the family's pattern. The owner has not ruled on the package apart from the project's name. Its
 runtime dependencies are of the ltr8 family alone: it may depend on another ltr8 library, and on nothing outside the
-family. It imports an Integer's and a Decimal's digits and a Decimal's text from ltr8-number, a Date's
-seconds from ltr8-datetime, a Byte Sequence's base64 from ltr8-bytes, and a text's length in code points and a Display
-String's UTF-8 from ltr8-unicode-units, as the hub's `docs/surface.md` and the suite's README say, and maps each
-import's refusal to its own reason and index by that README's map, never passing one through. The first three are
-taken at commits no release holds yet (Build).
+family. It imports an Integer's and a Decimal's digits from ltr8-number, by its `NumberGrammar`'s scan and its
+`IntegerFormat` and `DecimalFormat`, and a Decimal's text by its `DecimalWriter`; a Date's seconds from ltr8-datetime,
+by its `EpochSecondsFormat`; a Byte Sequence's base64 from ltr8-bytes, by its `BytesFormat`; and a text's length in
+code points and a Display String's UTF-8 from ltr8-unicode-units, as the hub's `docs/surface.md` and the suite's README
+say. Each is built once, in `Imports`, with a read refusal of this library's own, which answers the reason and index of
+that README's map, so that no import's exception is made or passed through. The first three are taken at commits no
+release holds yet (Build).
 
 `README.md` is the account a consumer reads. Outstanding work is the hub's issues, and this repository keeps no list
 of its own.

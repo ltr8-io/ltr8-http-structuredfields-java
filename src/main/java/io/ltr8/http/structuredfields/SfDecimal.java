@@ -43,7 +43,7 @@ public record SfDecimal(BigDecimal value) implements BareItem {
     /** §4.1.5's text of {@code value}, or the refusal of a value it cannot write. */
     private static String text(BigDecimal value) {
         try {
-            return Imports.DECIMAL.write(value);
+            return Imports.DECIMAL_TEXT.write(value);
         } catch (NumberConstraintException tooLong) {
             throw new StructuredFieldValueException(Reason.DECIMAL_RANGE, "a Decimal has at most 12 digits before "
                     + "its point once rounded to three places, and this one has more");

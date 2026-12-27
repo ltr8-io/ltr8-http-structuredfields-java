@@ -1,5 +1,6 @@
 package io.ltr8.http.structuredfields;
 
+import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 
 /**
@@ -7,6 +8,8 @@ import java.util.Arrays;
  * can change one: {@link #value()} is a new array on every call, and {@link #length()} and {@link #octetAt(int)} read
  * it without one. Two are equal where their octets are. {@code toString()} is §4.1.8's text: the octets in base64
  * (RFC 4648 §4), padded with {@code =} and with its pad bits zero, between two {@code :}, as ltr8-bytes writes it.
+ * ltr8-bytes writes at most 134,217,728 octets, 128 MiB, so a Byte Sequence of more has no text: its {@code toString()}
+ * throws an {@link IllegalStateException}, which holds nothing of the octets.
  *
  * @param value the octets
  */
@@ -54,6 +57,12 @@ public record SfByteSequence(byte[] value) implements BareItem {
 
     @Override
     public String toString() {
-        return ":" + Imports.BASE64.text(value) + ":";
+        // The octets are judged before the destination's room, so one past ltr8-bytes' bound is refused before an array
+        // of its text is made.
+        byte[] text = new byte[Imports.BASE64.isWritable(value)
+                ? (int) (2 + Imports.BASE64.encoding().textLength(value.length)) : 0];
+        text[Imports.BASE64.write(text, 1, value, 0, value.length)] = ':';
+        text[0] = ':';
+        return new String(text, StandardCharsets.US_ASCII);
     }
 }

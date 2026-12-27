@@ -53,6 +53,10 @@ class ImportsTest {
             refused(".5", Reason.BARE_ITEM, 0),
             refused("-", Reason.NUMBER_DIGIT, 1),
             refused("-x", Reason.NUMBER_DIGIT, 1),
+            // A special value of ltr8-number's grammar, which its scan refuses at the number's start, and one it does not.
+            refused("-.inf", Reason.NUMBER_DIGIT, 1),
+            refused("-.infinity", Reason.NUMBER_DIGIT, 1),
+            refused("-.nan", Reason.NUMBER_DIGIT, 1),
             // A Date: an Integer's 15 digits, after '@'.
             read("@999999999999999", SfDate.ofEpochSecond(999_999_999_999_999L)),
             read("@-999999999999999", SfDate.ofEpochSecond(-999_999_999_999_999L)),
@@ -100,24 +104,27 @@ class ImportsTest {
 
     /**
      * Each row of the map of the suite's README, reached through its import, at the index it gives: ltr8-number's
-     * refusal after a '-', after a '.', at a '.', at a fourth digit after one, and at a sixteenth digit; ltr8-datetime's
-     * digit refusal, at a digit and at another character; ltr8-bytes' length, padding and trailing refusals.
+     * refusal at the number's start, after a '-', after a '.', at a '.', at a fourth digit after one, and at a sixteenth
+     * digit; ltr8-datetime's bound on digits and its digit refusal at another character; ltr8-bytes' length, padding and
+     * trailing refusals.
      */
     @Test
     void eachRowOfTheMapIsReachedFromAText() {
-        assertEquals(List.of("NUMBER_DIGIT at 3", "DECIMAL_NO_FRACTION at 4", "DECIMAL_INTEGER_DIGITS at 15",
-                "DECIMAL_FRACTION_DIGITS at 7", "INTEGER_DIGITS at 17", "INTEGER_DIGITS at 18", "NUMBER_DIGIT at 3",
-                "BYTE_SEQUENCE_LENGTH at 3", "BYTE_SEQUENCE_PADDING at 3", "BYTE_SEQUENCE_PADDING at 7"),
-                List.of(answer("a=-;"), answer("a=1.;"), answer("a=1234567890123.4"), answer("a=1.1234"),
-                        answer("a=1234567890123456"), answer("a=@1234567890123456"), answer("a=@x"),
-                        answer("a=:Y:"), answer("a=:=:"), answer("a=:YQ===:")).stream().map(Object::toString).toList());
+        assertEquals(List.of("NUMBER_DIGIT at 3", "NUMBER_DIGIT at 3", "DECIMAL_NO_FRACTION at 4",
+                "DECIMAL_INTEGER_DIGITS at 15", "DECIMAL_FRACTION_DIGITS at 7", "INTEGER_DIGITS at 17",
+                "INTEGER_DIGITS at 18", "NUMBER_DIGIT at 3", "BYTE_SEQUENCE_LENGTH at 3", "BYTE_SEQUENCE_PADDING at 3",
+                "BYTE_SEQUENCE_PADDING at 7"),
+                List.of(answer("a=-.inf"), answer("a=-;"), answer("a=1.;"), answer("a=1234567890123.4"),
+                        answer("a=1.1234"), answer("a=1234567890123456"), answer("a=@1234567890123456"),
+                        answer("a=@x"), answer("a=:Y:"), answer("a=:=:"), answer("a=:YQ===:")).stream()
+                        .map(Object::toString).toList());
     }
 
     /** A row no text reaches is a fault of this library, and says so, never passing the import's refusal on. */
     @Test
     void aRefusalNoRowMapsIsAFaultOfThisLibrary() {
         IllegalStateException fault = assertThrows(IllegalStateException.class,
-                () -> Imports.numberRefused("12", 2, 2));
+                () -> Imports.numberRefused("12", 0, 2, 2));
         assertNull(fault.getCause());
     }
 

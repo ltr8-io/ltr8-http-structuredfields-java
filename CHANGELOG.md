@@ -12,6 +12,8 @@ port; its patch is this port's own.
   refusal is a `StructuredFieldSyntaxException`, with one of 27 reasons and an index, or a
   `StructuredFieldConstraintException` of its length, under the sealed `StructuredFieldParserException`; a value's is
   a `StructuredFieldValueException`, with one of 7 reasons. None holds anything of the text.
-- An Integer's and a Decimal's digits are read by ltr8-number, a Date's seconds by ltr8-datetime, a Byte Sequence's
-  base64 by ltr8-bytes, and a Display String's UTF-8 by ltr8-unicode-units; a Decimal is rounded as it is made, by
-  ltr8-number's writer, and holds the number it writes.
+- An Integer's and a Decimal's digits are read by ltr8-number's formats, a Date's seconds by ltr8-datetime's, a Byte
+  Sequence's base64 by ltr8-bytes', and a Display String's UTF-8 by ltr8-unicode-units; a Decimal is rounded as it is
+  made, by ltr8-number's writer, and holds the number it writes. A Date and a Byte Sequence are written by the same
+  formats. A Byte Sequence of more than 134,217,728 octets, ltr8-bytes' most, has no text, and its `toString()` throws
+  an `IllegalStateException`.

@@ -1,7 +1,7 @@
 package io.ltr8.http.structuredfields;
 
-import io.ltr8.datetime.EpochSeconds;
 import io.ltr8.http.structuredfields.StructuredFieldValueException.Reason;
+import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.Objects;
 
@@ -48,6 +48,10 @@ public record SfDate(Instant value) implements BareItem {
 
     @Override
     public String toString() {
-        return "@" + EpochSeconds.text(value.getEpochSecond());
+        // '@', a sign and fifteen digits, the most a Date's text holds.
+        byte[] text = new byte[17];
+        text[0] = '@';
+        int end = Imports.DATE.write(text, 1, value.getEpochSecond());
+        return new String(text, 0, end, StandardCharsets.US_ASCII);
     }
 }
