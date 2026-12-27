@@ -9,8 +9,9 @@ family. It imports an Integer's and a Decimal's digits from ltr8-number, by its 
 by its `EpochSecondsFormat`; a Byte Sequence's base64 from ltr8-bytes, by its `BytesFormat`; and a text's length in
 code points and a Display String's UTF-8 from ltr8-unicode-units, as the hub's `docs/surface.md` and the suite's README
 say. Each is built once, in `Imports`, with a read refusal of this library's own, which answers the reason and index of
-that README's map, so that no import's exception is made or passed through. The first three are taken at commits no
-release holds yet (Build).
+that README's map, so that no import's exception is made or passed through, but one: `DecimalWriter` takes no
+refusal, and its `NumberConstraintException` for a Decimal past twelve digits is caught by `SfDecimal` and answered as
+`DECIMAL_RANGE`, with no cause kept. The first three are taken at commits no release holds yet (Build).
 
 `README.md` is the account a consumer reads. Outstanding work is the hub's issues, and this repository keeps no list
 of its own.
@@ -190,8 +191,10 @@ Each is easy to break silently; the test that holds it is named.
   import's refusal is reached from a text, with no cause kept: `ImportsTest`.
 - Each reason of a read is given at its index, whole, over a range and over a sequence that is no `String`:
   `SyntaxReasonTest`.
-- A value is refused as it is made where §4.1 could not write it, and written as §4.1 does; a Decimal is rounded
-  as it is made, in a time that does not grow with the `BigDecimal` given: `ValueTest`, `RoundTripTest`.
+- A value is refused as it is made where §4.1 could not write it, or ltr8-bytes a Byte Sequence's octets, and
+  written as §4.1 does; a Decimal is rounded as it is made, in a time that does not grow with the `BigDecimal` given:
+  `ValueTest`, `RoundTripTest`. The most octets of a Byte Sequence is the greatest bound ltr8-bytes' format takes:
+  `ImportsTest`.
 - The length is judged before the text, at the default and the ceiling, and a refusal holds nothing of the text:
   `ParserOptionsTest`, `ImportsTest`.
 - The public surface, the module's exports and requires, and the sealed kinds are exactly those listed:

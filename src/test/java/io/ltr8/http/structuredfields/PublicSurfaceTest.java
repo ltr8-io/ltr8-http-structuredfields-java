@@ -152,7 +152,7 @@ class PublicSurfaceTest {
                 "DISPLAY_STRING_UNCLOSED"), names(StructuredFieldSyntaxException.Reason.values()));
         assertEquals(List.of("MIN_LENGTH", "MAX_LENGTH"), names(StructuredFieldConstraintException.Constraint.values()));
         assertEquals(List.of("KEY", "INTEGER_RANGE", "DECIMAL_RANGE", "STRING_CHARACTER", "TOKEN", "DATE_RANGE",
-                "DISPLAY_STRING_SCALAR"), names(StructuredFieldValueException.Reason.values()));
+                "DISPLAY_STRING_SCALAR", "BYTE_SEQUENCE_LENGTH"), names(StructuredFieldValueException.Reason.values()));
     }
 
     /** The refusals of a text have one sealed base, an {@code IllegalArgumentException}; the value's is apart. */

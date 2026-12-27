@@ -1,10 +1,13 @@
 package io.ltr8.http.structuredfields;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.ltr8.bytes.BytesFormat;
 import io.ltr8.http.structuredfields.StructuredFieldSyntaxException.Reason;
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -139,6 +142,44 @@ class ImportsTest {
                 assertNull(refused.getCause(), each.text());
                 assertEquals(0, refused.getSuppressed().length, each.text());
             }
+        }
+    }
+
+    /**
+     * A Byte Sequence is written by ltr8-bytes up to its ceiling, {@link Imports#MOST_OCTETS}, and no further, which is
+     * the greatest bound its format takes: one past it builds none. The check of a write is of a
+     * text of that many octets, which ltr8-bytes counts and scans in place, so that neither the octets nor their text
+     * is made: 178,956,972 characters whose last quantum is two octets and one {@code =}, and as many whose last
+     * quantum is whole, one octet more.
+     */
+    @Test
+    void aByteSequenceIsWrittenUpToTheCeilingOfLtr8BytesAndNoFurther() {
+        assertEquals(134_217_728, Imports.MOST_OCTETS);
+        assertEquals(Imports.MOST_OCTETS, Imports.BASE64.maxLength());
+        assertEquals(Imports.MOST_OCTETS, BytesFormat.builder().maxLength(Imports.MOST_OCTETS).build().maxLength());
+        assertThrows(IllegalArgumentException.class,
+                () -> BytesFormat.builder().maxLength(Imports.MOST_OCTETS + 1L).build());
+        assertTrue(Imports.BASE64.isWritable(new Quanta(178_956_972, '=')));
+        assertFalse(Imports.BASE64.isWritable(new Quanta(178_956_972, 'A')));
+    }
+
+    /** {@code length} characters of base64, each {@code A} but the last, which is {@code last}; never copied. */
+    private record Quanta(int length, char last) implements CharSequence {
+
+        @Override
+        public char charAt(int index) {
+            java.util.Objects.checkIndex(index, length);
+            return index == length - 1 ? last : 'A';
+        }
+
+        @Override
+        public CharSequence subSequence(int start, int end) {
+            throw new UnsupportedOperationException("the text is not to be copied");
+        }
+
+        @Override
+        public String toString() {
+            throw new UnsupportedOperationException("the text is not to be copied");
         }
     }
 

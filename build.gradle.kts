@@ -47,6 +47,9 @@ tasks.withType<Javadoc> {
 
 tasks.withType<Test> {
     useJUnitPlatform()
+    // A Byte Sequence of the most octets ltr8-bytes writes, 128 MiB, is made and written, which holds its octets and
+    // two copies of its text of 171 MiB at once: close to Gradle's default of 512 MiB, so the bound is set apart.
+    maxHeapSize = "1g"
     // The conformance reader reads these as it runs, so a run is stale once the pin or the suite fetched has moved.
     inputs.file("SUITE_PIN").withPropertyName("suitePin").withPathSensitivity(PathSensitivity.RELATIVE)
     inputs.files(fileTree(".suite")).withPropertyName("suite").withPathSensitivity(PathSensitivity.RELATIVE)

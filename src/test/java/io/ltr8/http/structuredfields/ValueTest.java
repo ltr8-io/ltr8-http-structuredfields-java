@@ -90,7 +90,10 @@ class ValueTest {
                     "a Display String holds Unicode scalar values alone, and this one holds a lone surrogate at index 1"),
             new Made("a Display String with a low surrogate first", () -> new SfDisplayString("\udc00\ud83d\ude00"),
                     Reason.DISPLAY_STRING_SCALAR,
-                    "a Display String holds Unicode scalar values alone, and this one holds a lone surrogate at index 0"));
+                    "a Display String holds Unicode scalar values alone, and this one holds a lone surrogate at index 0"),
+            new Made("a Byte Sequence one octet past the most ltr8-bytes writes",
+                    () -> new SfByteSequence(new byte[Imports.MOST_OCTETS + 1]), Reason.BYTE_SEQUENCE_LENGTH,
+                    "a Byte Sequence holds at most 134217728 octets, the most ltr8-bytes writes, and this one holds more"));
 
     @Test
     void eachValueThatCouldNotBeWrittenIsRefusedAsItIsMade() {
@@ -110,6 +113,19 @@ class ValueTest {
         }
         assertEquals(List.of(), wrong);
         assertEquals(EnumSet.allOf(Reason.class), seen);
+    }
+
+    /**
+     * A Byte Sequence of the most octets ltr8-bytes writes is made and written: 134,217,728 zero octets, whose text is
+     * that many octets' base64 between two colons, its last quantum two octets and one {@code =}.
+     */
+    @Test
+    void aByteSequenceOfTheMostOctetsIsMadeAndWritten() {
+        String text = new SfByteSequence(new byte[Imports.MOST_OCTETS]).toString();
+        assertEquals(178_956_974, text.length());
+        assertEquals(":AAAA", text.substring(0, 5));
+        assertEquals("AAAA=:", text.substring(text.length() - 6));
+        assertEquals(text.length() - 2, text.indexOf('='));
     }
 
     @Test

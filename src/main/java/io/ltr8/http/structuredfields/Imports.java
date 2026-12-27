@@ -30,10 +30,18 @@ import java.math.BigInteger;
  *
  * <p>Every refusal of an import is answered as this library's own {@link Refused}, of the reason and the index the
  * suite's map gives, which the reader catches where it handed the range and judges as it judges every refusal; or as
- * a fault of this library where the settings make it impossible. No import's exception is made, so nothing of one,
- * its message or its type, reaches a caller.
+ * a fault of this library where the settings make it impossible. No import's exception is made but one: ltr8-number's
+ * {@link DecimalWriter} has no refusal of the caller's, and refuses a Decimal past twelve digits with its own
+ * {@code NumberConstraintException}, which {@link SfDecimal} catches and answers as {@code DECIMAL_RANGE}, keeping no
+ * cause. So nothing of an import's refusal, its message or its type, reaches a caller.
  */
 final class Imports {
+
+    /**
+     * The most octets ltr8-bytes writes as text, the greatest {@code maxLength} its format takes, which it answers by no
+     * accessor: so the most a Byte Sequence holds. {@code ImportsTest} holds that a format builds at it and not one past.
+     */
+    static final int MOST_OCTETS = 134_217_728;
 
     /** §4.2.4's Integer and Decimal: leading zeros read, no exponent, and the digits of §3.3.1 and §3.3.2. */
     static final NumberGrammar NUMBER = NumberGrammar.builder()
@@ -84,6 +92,7 @@ final class Imports {
      */
     static final DecimalFormat DECIMAL = DecimalFormat.builder()
             .allowLeadingZeros(true)
+            // Held for the suite's "same settings": no read here meets an exponent, which the scan refuses first.
             .refuseExponent(true)
             .maxIntegerDigits(15)
             .maxDecimalIntegerDigits(12)
@@ -137,8 +146,8 @@ final class Imports {
             .readRefusal(new EpochSecondsFormat.ReadRefusal() {
                 /**
                  * {@code DIGIT} at {@code index}: no digit where one belongs, after the {@code @} or the {@code -}, or
-                 * at the end of what was handed; or a digit, which leading zeros allowed leave none but one past the
-                 * bound, given at {@link #maxDigits}.
+                 * at the end of what was handed. With leading zeros allowed, a digit is refused only past the bound,
+                 * and that refusal arrives at {@link #maxDigits}, so none arrives here.
                  */
                 @Override
                 public RuntimeException syntax(CharSequence text, int from, int to, EpochSecondsFormat format,
@@ -146,8 +155,7 @@ final class Imports {
                     if (reason != DateTimeSyntaxException.Reason.DIGIT) {
                         return unmapped("ltr8-datetime's " + reason);
                     }
-                    return new Refused(index < to && isDigit(charAt(text, index)) ? Reason.INTEGER_DIGITS
-                            : Reason.NUMBER_DIGIT, index);
+                    return new Refused(Reason.NUMBER_DIGIT, index);
                 }
 
                 @Override
@@ -233,12 +241,11 @@ final class Imports {
 
     /**
      * §4.1.8's base64 of a Byte Sequence's octets, padded and with its pad bits zero, as {@link #BYTE_SEQUENCE} reads
-     * it back. ltr8-bytes bounds a write as it bounds a read, so this is set to its ceiling, 128 MiB: a Byte Sequence
-     * of more octets has no text it writes, and its write throws the {@link IllegalStateException} of a refusal that
-     * no reason of RFC 9651 maps.
+     * it back. ltr8-bytes bounds a write as it bounds a read, so this is set to its ceiling, {@link #MOST_OCTETS}, and
+     * a Byte Sequence of more is refused as it is made: no write refuses.
      */
     static final BytesFormat BASE64 = BytesFormat.builder()
-            .maxLength(134_217_728)
+            .maxLength(MOST_OCTETS)
             .writeRefusal(new BytesFormat.WriteRefusal() {
                 @Override
                 public RuntimeException syntax(CharSequence text, BytesFormat format,
@@ -249,6 +256,7 @@ final class Imports {
                 @Override
                 public RuntimeException length(BytesFormat format, BytesConstraintException.Constraint constraint,
                         long count, long bound) {
+                    // SfByteSequence refuses more than MOST_OCTETS as it is made, so no value written reaches it.
                     return unmapped("ltr8-bytes' write " + constraint);
                 }
             })
