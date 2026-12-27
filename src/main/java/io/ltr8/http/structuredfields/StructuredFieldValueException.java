@@ -52,7 +52,14 @@ public final class StructuredFieldValueException extends IllegalArgumentExceptio
          * A Display String that is not Unicode scalar values alone (§4.1.11): in Java, one holding a lone surrogate,
          * which UTF-8 cannot encode.
          */
-        DISPLAY_STRING_SCALAR
+        DISPLAY_STRING_SCALAR,
+
+        /**
+         * A Byte Sequence of more than 134,217,728 octets, the most ltr8-bytes writes as base64 (§4.1.8). It is no
+         * step of §4.1, which bounds no Byte Sequence, but this library's bound, taken from ltr8-bytes; a Byte
+         * Sequence read from a field never reaches it.
+         */
+        BYTE_SEQUENCE_SIZE
     }
 
     private final Reason reason;

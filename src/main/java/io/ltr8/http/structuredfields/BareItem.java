@@ -20,8 +20,9 @@ package io.ltr8.http.structuredfields;
  * <p>Each holds the JDK's own type for its value where one holds it exactly, and is a type of its own so that a
  * String, a Token and a Display String, all text, stay apart, as RFC 9651's Appendix B asks. Each refuses, as it is
  * made, a value §4.1 could not write, with a {@link StructuredFieldValueException}; its {@code toString()} is the text
- * §4.1.3.1 writes for it. A new type of bare item, which a later RFC may define, is a change a caller sees: it breaks
- * a switch with no {@code default}.
+ * §4.1.3.1 writes for it. An {@link SfByteSequence} also refuses more octets than ltr8-bytes writes, 134,217,728. A
+ * new type of bare item, which a later RFC may define, is a change a caller sees: it breaks a switch with no
+ * {@code default}.
  */
 public sealed interface BareItem
         permits SfInteger, SfDecimal, SfString, SfToken, SfByteSequence, SfBoolean, SfDate, SfDisplayString {

@@ -9,7 +9,6 @@ import static io.ltr8.http.structuredfields.Rfc9651.isLowerHex;
 import static io.ltr8.http.structuredfields.Rfc9651.isPrintable;
 import static io.ltr8.http.structuredfields.Rfc9651.isTokenChar;
 
-import io.ltr8.http.structuredfields.Imports.Mapped;
 import io.ltr8.http.structuredfields.StructuredFieldSyntaxException.Reason;
 import io.ltr8.unicode.units.Utf8;
 import java.nio.charset.StandardCharsets;
@@ -219,16 +218,15 @@ final class Reader {
         int start = at;
         int end = Imports.NUMBER.scan(text, start, to);
         if (end < 0) {
-            int refused = ~end;
-            throw fail(Imports.numberRefused(text, refused, to), refused);
+            throw fail(Imports.numberRefused(text, start, ~end, to));
         }
         at = end;
         for (int i = start; i < end; i++) {
             if (charAt(text, i) == '.') {
-                return new SfDecimal(Imports.NUMBERS.parseBigDecimal(text, start, end));
+                return new SfDecimal(Imports.DECIMAL.readBigDecimal(text, start, end));
             }
         }
-        return new SfInteger(Imports.NUMBERS.parseLong(text, start, end));
+        return new SfInteger(Imports.INTEGER.readLong(text, start, end));
     }
 
     /** §4.2.5: a String with no escape is one copy of the text. */
@@ -293,12 +291,15 @@ final class Reader {
                 throw fail(Reason.BYTE_SEQUENCE_CHARACTER, i);
             }
         }
-        Object read = Imports.BYTE_SEQUENCE.parse(text, start, close);
-        if (read instanceof Mapped refused) {
-            throw fail(refused.reason(), refused.index());
+        byte[] octets;
+        try {
+            octets = text instanceof Octets field ? Imports.BYTE_SEQUENCE.readBytes(field.octets, start, close)
+                    : Imports.BYTE_SEQUENCE.readBytes(text, start, close);
+        } catch (Refused refused) {
+            throw fail(refused);
         }
         at = close + 1;
-        return (SfByteSequence) read;
+        return new SfByteSequence(octets);
     }
 
     /** §4.2.8. */
@@ -326,15 +327,18 @@ final class Reader {
         while (end < to && end - digits < 16 && isDigit(charAt(text, end))) {
             end++;
         }
-        Object read = Imports.DATE.parse(text, seconds, end);
-        if (read instanceof Mapped refused) {
-            throw fail(refused.reason(), refused.index());
+        long count;
+        try {
+            count = text instanceof Octets field ? Imports.DATE.readLong(field.octets, seconds, end)
+                    : Imports.DATE.readLong(text, seconds, end);
+        } catch (Refused refused) {
+            throw fail(refused);
         }
         if (end < to && charAt(text, end) == '.') {
             throw fail(Reason.DATE_DECIMAL, end);
         }
         at = end;
-        return new SfDate((Instant) read);
+        return new SfDate(Instant.ofEpochSecond(count));
     }
 
     /**
@@ -434,11 +438,23 @@ final class Reader {
      * US-ASCII, of §4.2's step 1, which comes before every other.
      */
     private Refused fail(Reason reason, int index) {
+        int beyond = beyondAscii();
+        return new Refused(beyond < 0 ? reason : Reason.NOT_ASCII, beyond < 0 ? index : beyond);
+    }
+
+    /** As {@link #fail(Reason, int)}, of the refusal an import answered for the range this handed it. */
+    private Refused fail(Refused refused) {
+        int beyond = beyondAscii();
+        return beyond < 0 ? refused : new Refused(Reason.NOT_ASCII, beyond);
+    }
+
+    /** The first character of the text beyond US-ASCII, or -1. */
+    private int beyondAscii() {
         for (int i = from; i < to; i++) {
             if (charAt(text, i) > 0x7F) {
-                return new Refused(Reason.NOT_ASCII, i);
+                return i;
             }
         }
-        return new Refused(reason, index);
+        return -1;
     }
 }

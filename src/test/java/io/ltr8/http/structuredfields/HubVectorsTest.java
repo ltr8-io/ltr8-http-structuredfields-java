@@ -26,12 +26,18 @@ import org.junit.jupiter.api.TestFactory;
  * read through the parser of the case's options and, with none, through the type's own {@code parse}, whole, over a
  * range of a larger text, over a sequence that is no {@code String}, and over the text's UTF-8 octets, whole and as a
  * range; {@code tryParse} and {@code isValid}; and a value made by the public constructors and written.
+ *
+ * <p>The writer's reasons are those the suite's README lists. No case states {@code BYTE_SEQUENCE_SIZE}, whose value,
+ * a Byte Sequence of more than 134,217,728 octets, no file of the suite can hold. {@code ValueTest} holds it in the
+ * suite's place: {@code aByteSequenceOfTheMostOctetsIsMadeAndWritten} makes and writes the greatest value, 134,217,728
+ * octets, and {@code eachValueThatCouldNotBeWrittenIsRefusedAsItIsMade} refuses the next, of 134,217,729, for
+ * {@code BYTE_SEQUENCE_SIZE}, with no cause and a message that holds nothing of its octets.
  */
 class HubVectorsTest {
 
     private static final Set<String> OPTIONS = Set.of("max_length", "min_length");
     private static final Set<String> WRITE_REASONS = Set.of("KEY", "INTEGER_RANGE", "DECIMAL_RANGE",
-            "STRING_CHARACTER", "TOKEN", "DATE_RANGE", "DISPLAY_STRING_SCALAR");
+            "STRING_CHARACTER", "TOKEN", "BYTE_SEQUENCE_SIZE", "DATE_RANGE", "DISPLAY_STRING_SCALAR");
 
     /** The three formats, each refusing with every reason of a read, each of which names an index, and of a write. */
     private static final Map<String, Format> FORMATS = formats();
@@ -40,7 +46,7 @@ class HubVectorsTest {
     private static final Set<String> LACKS = Set.of();
 
     /** What the suite at {@code SUITE_PIN} comes to: the cases asked, and those skipped. It changes with the pin. */
-    private static final Counts COUNTS = new Counts(8659, Map.of());
+    private static final Counts COUNTS = new Counts(8944, Map.of());
 
     // Text about a range, beyond ASCII and with a character of two UTF-16 units, so that a refusal's index is seen to
     // count from the start of the caller's buffer in its units, and no character outside the range is judged.

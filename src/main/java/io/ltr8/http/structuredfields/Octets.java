@@ -9,7 +9,8 @@ import java.nio.charset.StandardCharsets;
  */
 final class Octets implements CharSequence {
 
-    private final byte[] octets;
+    /** Read in place by the imports that read octets, so that no character of them is made. */
+    final byte[] octets;
 
     /** {@code octets} is the caller's, read in place, and must not change during the read. */
     Octets(byte[] octets) {

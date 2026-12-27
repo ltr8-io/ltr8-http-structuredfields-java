@@ -17,9 +17,11 @@ proposal, and changes with the rulings.
 
 - Java 21 or later: the jar is compiled with `--release 21`.
 - Four runtime dependencies, each an ltr8 library, and none outside them:
-  [ltr8-number](https://github.com/ltr8-io/ltr8-number) reads an Integer's and a Decimal's digits and writes a
-  Decimal's text; [ltr8-datetime](https://github.com/ltr8-io/ltr8-datetime) reads and writes a Date's count of seconds;
-  [ltr8-bytes](https://github.com/ltr8-io/ltr8-bytes) reads and writes a Byte Sequence's base64; and
+  [ltr8-number](https://github.com/ltr8-io/ltr8-number) reads an Integer's and a Decimal's digits, by its integer and
+  decimal formats, and writes a Decimal's text; [ltr8-datetime](https://github.com/ltr8-io/ltr8-datetime) reads and
+  writes a Date's count of seconds, by its format of seconds from the epoch;
+  [ltr8-bytes](https://github.com/ltr8-io/ltr8-bytes) reads and writes a Byte Sequence's base64, by its format of
+  octets; and
   [ltr8-unicode-units](https://github.com/ltr8-io/ltr8-unicode-units) 1.0.0 counts a text's code points and reads a
   Display String's UTF-8. The first three are taken at commits no release holds yet ([Building](#building)).
 
@@ -77,16 +79,18 @@ SfDictionary.parse("a=1,  b=?1;x").toString();             // a=1, b;x
 | `SfDisplayString` | A Display String, of Unicode scalar values |
 | `StructuredFieldParser`, its `Builder` | A reader of one type, with a bound on the text's length |
 | `StructuredFieldParserException` | The sealed base of a text's refusals: `StructuredFieldSyntaxException` or `StructuredFieldConstraintException` |
-| `StructuredFieldValueException` | The refusal of a value that RFC 9651 could not write |
+| `StructuredFieldValueException` | The refusal of a value that RFC 9651, or ltr8-bytes for a Byte Sequence, could not write |
 
 Every value is immutable, and equal to another of the same content in the same order. A Dictionary's and a
 Parameters' keys keep the order of their first appearance, and a key given again takes the place of the first with the
 later value, as §4.2.2 reads a key repeated. A Byte Sequence copies the octets it is given and those it answers.
 
 A value is judged as it is made: a key that is not RFC 9651's `key`, an Integer, a Decimal or a Date out of range, a
-String or a Token of a character it cannot hold, and a Display String with a lone surrogate are each refused with a
-`StructuredFieldValueException`, whose `reason()` names the rule: `KEY`, `INTEGER_RANGE`, `DECIMAL_RANGE`,
-`STRING_CHARACTER`, `TOKEN`, `DATE_RANGE` and `DISPLAY_STRING_SCALAR`. So a value that is made can be written.
+String or a Token of a character it cannot hold, a Display String with a lone surrogate, and a Byte Sequence of more
+than 134,217,728 octets, 128 MiB, are each refused with a `StructuredFieldValueException`, whose `reason()` names the
+rule: `KEY`, `INTEGER_RANGE`, `DECIMAL_RANGE`, `STRING_CHARACTER`, `TOKEN`, `DATE_RANGE`, `DISPLAY_STRING_SCALAR` and
+`BYTE_SEQUENCE_SIZE`. So a value that is made can be written. The last is no rule of RFC 9651's: it is the most
+octets ltr8-bytes writes, and a Byte Sequence read from a field, at most 196,606 octets, never reaches it.
 
 A Decimal is rounded as it is made, as §4.1.5 rounds it when it is written: to three places, the even digit at a
 midpoint. Its `value()` is the number written, with no trailing zero but the one after the point:
@@ -169,7 +173,7 @@ StructuredFieldParser<SfList> parser = SfList.parser().maxLength(262_144).build(
 
 ## Conformance
 
-The hub's conformance suite, 8,659 cases at the commit this port's `SUITE_PIN` names, 2,162 of them the HTTP working
+The hub's conformance suite, 8,944 cases at the commit this port's `SUITE_PIN` names, 2,162 of them the HTTP working
 group's own tests, is run in full by `HubVectorsTest`, each case through every entry point: the parser of the case's
 options, each type's own reads, a range of a larger text, a sequence that is no `String`, the text's UTF-8 octets
 whole and as a range, `tryParse` and `isValid`, and a value made with the public constructors and written. A case is

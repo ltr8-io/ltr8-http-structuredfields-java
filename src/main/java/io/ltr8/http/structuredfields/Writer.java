@@ -2,7 +2,8 @@ package io.ltr8.http.structuredfields;
 
 /**
  * RFC 9651 §4.1, the serializing algorithms, each step as the RFC states it. No step fails: every value was judged as
- * it was made, by the judgements §4.1 makes, so what fails serialization was refused then.
+ * it was made, by the judgements §4.1 makes, so what fails serialization was refused then; and a Byte Sequence of more
+ * octets than ltr8-bytes writes was refused then too.
  */
 final class Writer {
 
